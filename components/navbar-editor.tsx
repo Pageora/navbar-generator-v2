@@ -14,6 +14,7 @@ import type {
 import { NavbarPreview } from "./navbar-editor/navbar-preview";
 import { DropdownEditor } from "./navbar-editor/dropdown-editor";
 import { MegaMenuEditor } from "./navbar-editor/mega-menu-editor";
+import { CodePreviewSheet } from "./navbar-editor/code-preview-sheet";
 
 const TEMPLATES: Templates = {
   simple: {
@@ -74,6 +75,20 @@ const TEMPLATES: Templates = {
       { id: "6", label: "Book Demo", href: "/demo", type: "link", isCta: true },
     ],
   },
+};
+
+const generateNavCode = (items: NavItem[]) => {
+  return `// next.js component\n\nexport const navItems = [\n${items.map((item: NavItem) => {
+    let out = `  {\n    label: "${item.label}",\n    href: "${item.href}",\n    type: "${item.type}"`;
+    if (item.isCta) out += `,\n    isCta: true`;
+    if ('children' in item && item.children) {
+      out += `,\n    children: [\n${item.children.map((c: DropdownChild) => `      { label: "${c.label}", href: "${c.href}" }`).join(",\n")}\n    ]`;
+    }
+    if ('columns' in item && item.columns) {
+      out += `,\n    columns: [\n${item.columns.map((col: MegaMenuColumn) => `      { heading: "${col.heading}", links: [${col.links.map((l: MegaMenuLink) => `{ label: "${l.label}", href: "${l.href}" }`).join(", ")}] }`).join(",\n")}\n    ]`;
+    }
+    return out + "\n  }";
+  }).join(",\n")}\n]`;
 };
 
 function StructureNode({ item, depth = 0 }: StructureNodeProps) {
@@ -389,6 +404,7 @@ export default function NavbarEditor() {
   const [activeMenu, setActiveMenu] = useState<string | null>(null);
   const [items, setItems] = useState<NavItem[]>(TEMPLATES.mega.items);
   const [sidePanel, setSidePanel] = useState("edit");
+  const [showCodeSheet, setShowCodeSheet] = useState(false);
 
   const loadTemplate = (key: string) => {
     setSelectedTemplate(key);
@@ -448,17 +464,20 @@ export default function NavbarEditor() {
           ))}
         </div>
 
-        <button style={{
-          background: "#6366f1",
-          color: "#fff",
-          border: "none",
-          borderRadius: 7,
-          padding: "6px 16px",
-          fontSize: 13,
-          fontWeight: 700,
-          cursor: "pointer",
-          letterSpacing: "0.02em",
-        }}>
+        <button 
+          onClick={() => setShowCodeSheet(true)}
+          style={{
+            background: "#6366f1",
+            color: "#fff",
+            border: "none",
+            borderRadius: 7,
+            padding: "6px 16px",
+            fontSize: 13,
+            fontWeight: 700,
+            cursor: "pointer",
+            letterSpacing: "0.02em",
+          }}
+        >
           Export Code ↗
         </button>
       </div>
@@ -725,20 +744,16 @@ export default function NavbarEditor() {
             whiteSpace: "pre-wrap",
             wordBreak: "break-word",
           }}>
-            {`// next.js component\n\nexport const navItems = [\n${items.map((item: NavItem) => {
-  let out = `  {\n    label: "${item.label}",\n    href: "${item.href}",\n    type: "${item.type}"`;
-  if (item.isCta) out += `,\n    isCta: true`;
-  if ('children' in item && item.children) {
-    out += `,\n    children: [\n${item.children.map((c: DropdownChild) => `      { label: "${c.label}", href: "${c.href}" }`).join(",\n")}\n    ]`;
-  }
-  if ('columns' in item && item.columns) {
-    out += `,\n    columns: [\n${item.columns.map((col: MegaMenuColumn) => `      { heading: "${col.heading}", links: [${col.links.map((l: MegaMenuLink) => `{ label: "${l.label}", href: "${l.href}" }`).join(", ")}] }`).join(",\n")}\n    ]`;
-  }
-  return out + "\n  }";
-}).join(",\n")}\n]`}
+            {generateNavCode(items)}
           </pre>
         </div>
       </div>
+
+      <CodePreviewSheet 
+        open={showCodeSheet} 
+        onOpenChange={setShowCodeSheet} 
+        code={generateNavCode(items)} 
+      />
     </div>
   );
 }
