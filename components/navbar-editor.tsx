@@ -737,41 +737,6 @@ export default function NavbarEditor() {
             )}
           </div>
         </div>
-
-        {/* Right panel - Code preview */}
-        <div style={{
-          width: 260,
-          background: "#1a1a2e",
-          borderLeft: "1px solid #2d2d4e",
-          display: "flex",
-          flexDirection: "column",
-          flexShrink: 0,
-          overflowY: "auto",
-        }}>
-          <div style={{
-            padding: "12px 16px",
-            borderBottom: "1px solid #2d2d4e",
-            fontSize: 11,
-            fontWeight: 700,
-            color: "#6366f1",
-            textTransform: "uppercase",
-            letterSpacing: "0.1em",
-          }}>
-            {"<"}/{">"} Code Preview
-          </div>
-          <pre style={{
-            margin: 0,
-            padding: 16,
-            fontSize: 11,
-            lineHeight: 1.7,
-            color: "#a0a0c0",
-            fontFamily: "'Fira Code', 'JetBrains Mono', monospace",
-            whiteSpace: "pre-wrap",
-            wordBreak: "break-word",
-          }}>
-            {generateNavCode(items)}
-          </pre>
-        </div>
       </div>
 
       <CodePreviewSheet 
