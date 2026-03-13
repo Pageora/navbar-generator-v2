@@ -74,32 +74,23 @@ const TEMPLATES: Templates = {
   },
 };
 
+const omit = <T extends object, K extends keyof T>(obj: T, keys: K[]): Omit<T, K> => {
+  const result = { ...obj };
+  keys.forEach(key => delete result[key]);
+  return result;
+};
+
 const stripIds = (items: NavItem[]): Partial<NavItem>[] => {
   return items.map(item => {
-    // eslint-disable-next-line @typescript-eslint/no-unused-vars
-    const { id, ...rest } = item;
-    const cleanItem: Record<string, unknown> = { ...rest };
-    
-    if ('children' in item && item.children) {
-      cleanItem.children = item.children.map(child => {
-        // eslint-disable-next-line @typescript-eslint/no-unused-vars
-        const { id: childId, ...childRest } = child;
-        return childRest;
-      });
+    if (item.type === 'dropdown') {
+      const rest = omit(item, ['id']);
+      return {
+        ...rest,
+        children: item.children.map(c => omit(c, ['id']))
+      };
     }
-    
-    if ('columns' in item && item.columns) {
-      cleanItem.columns = item.columns.map(col => ({
-        ...col,
-        links: col.links.map(link => {
-          const { ...linkRest } = link;
-          return linkRest;
-        })
-      }));
-    }
-    
-    return cleanItem as Partial<NavItem>;
-  });
+    return omit(item, ['id']);
+  }) as Partial<NavItem>[];
 };
 
 const generateNavCode = (items: NavItem[]) => {
