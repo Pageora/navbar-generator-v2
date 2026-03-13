@@ -93,4 +93,5 @@ export interface CodePreviewSheetProps {
   open: boolean;
   onOpenChange: (open: boolean) => void;
   code: string;
+  items: NavItem[];
 }

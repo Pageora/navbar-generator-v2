@@ -6,10 +6,7 @@ import type {
   DropdownNavItem, 
   MegaNavItem,
   StructureNodeProps,
-  EditPanelProps,
-  DropdownChild,
-  MegaMenuColumn,
-  MegaMenuLink
+  EditPanelProps
 } from "./navbar-editor/types";
 import { NavbarPreview } from "./navbar-editor/navbar-preview";
 import { DropdownEditor } from "./navbar-editor/dropdown-editor";
@@ -77,18 +74,55 @@ const TEMPLATES: Templates = {
   },
 };
 
-const generateNavCode = (items: NavItem[]) => {
-  return `// next.js component\n\nexport const navItems = [\n${items.map((item: NavItem) => {
-    let out = `  {\n    label: "${item.label}",\n    href: "${item.href}",\n    type: "${item.type}"`;
-    if (item.isCta) out += `,\n    isCta: true`;
+const stripIds = (items: NavItem[]): Partial<NavItem>[] => {
+  return items.map(item => {
+    // eslint-disable-next-line @typescript-eslint/no-unused-vars
+    const { id, ...rest } = item;
+    const cleanItem: Record<string, unknown> = { ...rest };
+    
     if ('children' in item && item.children) {
-      out += `,\n    children: [\n${item.children.map((c: DropdownChild) => `      { label: "${c.label}", href: "${c.href}" }`).join(",\n")}\n    ]`;
+      cleanItem.children = item.children.map(child => {
+        // eslint-disable-next-line @typescript-eslint/no-unused-vars
+        const { id: childId, ...childRest } = child;
+        return childRest;
+      });
     }
+    
     if ('columns' in item && item.columns) {
-      out += `,\n    columns: [\n${item.columns.map((col: MegaMenuColumn) => `      { heading: "${col.heading}", links: [${col.links.map((l: MegaMenuLink) => `{ label: "${l.label}", href: "${l.href}" }`).join(", ")}] }`).join(",\n")}\n    ]`;
+      cleanItem.columns = item.columns.map(col => ({
+        ...col,
+        links: col.links.map(link => {
+          const { ...linkRest } = link;
+          return linkRest;
+        })
+      }));
     }
-    return out + "\n  }";
-  }).join(",\n")}\n]`;
+    
+    return cleanItem as Partial<NavItem>;
+  });
+};
+
+const generateNavCode = (items: NavItem[]) => {
+  const cleanItems = stripIds(items);
+  const itemsJson = JSON.stringify(cleanItems, null, 2);
+  return `/**
+ * Navigation Configuration
+ * Copy this into your Next.js project.
+ */
+
+export const navItems = ${itemsJson};
+
+export type NavItem = {
+  label: string;
+  href: string;
+  type: "link" | "dropdown" | "mega";
+  isCta?: boolean;
+  children?: { label: string; href: string }[];
+  columns?: {
+    heading: string;
+    links: { label: string; href: string; desc?: string }[];
+  }[];
+};`;
 };
 
 function StructureNode({ item, depth = 0 }: StructureNodeProps) {
@@ -753,6 +787,7 @@ export default function NavbarEditor() {
         open={showCodeSheet} 
         onOpenChange={setShowCodeSheet} 
         code={generateNavCode(items)} 
+        items={stripIds(items)}
       />
     </div>
   );
