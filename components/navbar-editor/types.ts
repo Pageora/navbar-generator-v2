@@ -88,3 +88,9 @@ export interface EditPanelProps {
   setItems: React.Dispatch<React.SetStateAction<NavItem[]>>;
   template: string;
 }
+
+export interface CodePreviewSheetProps {
+  open: boolean;
+  onOpenChange: (open: boolean) => void;
+  code: string;
+}
